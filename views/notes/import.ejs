@@ -1,0 +1,11 @@
+<h1>Імпорт нотаток</h1>
+<form action="/notes/import" method="POST" enctype="multipart/form-data">
+    <input type="file" name="importFile" accept=".csv, .json" required>
+    <button type="submit">Почати імпорт</button>
+</form>
+
+<% if (result) { %>
+    <div style="margin-top: 20px; color: green;">
+        ✅ Успішно: <%= result.success %>, ⚠️ Пропущено: <%= result.skipped %>
+    </div>
+<% } %>

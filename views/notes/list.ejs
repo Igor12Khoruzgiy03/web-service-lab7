@@ -4,6 +4,7 @@
     <a href="/notes/new" style="text-decoration: none; background: #28a745; color: white; padding: 8px 15px; border-radius: 5px; font-weight: bold;">➕ Додати нотатку</a>
     <a href="/notes/export/csv" style="text-decoration: none; background: #17a2b8; color: white; padding: 8px 15px; border-radius: 5px; font-weight: bold;">📥 Експортувати CSV</a>
     <a href="/notes/stats" style="text-decoration: none; background: #6f42c1; color: white; padding: 8px 15px; border-radius: 5px; font-weight: bold;">📊 Статистика</a>
+    <a href="/notes/import" style="text-decoration: none; background: #fd7e14; color: white; padding: 8px 15px; border-radius: 5px; font-weight: bold;">📥 Імпорт (CSV/JSON)</a>
 </nav>
 
 <hr>
@@ -32,6 +33,28 @@
         <a href="/notes" style="text-decoration: none; padding: 5px 10px; border: 1px solid gray; border-radius: 4px; color: #333; background: white;">Reset</a>
     </form>
 </section>
+<header style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: #343a40; color: white; margin-bottom: 20px;">
+    <div style="font-size: 1.5em; font-weight: bold;">
+        <a href="/notes" style="color: white; text-decoration: none;">MyNotes 📝</a>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <% if (locals.sessionUser) { %>
+            <a href="/profile" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: white; padding: 5px 10px; border: 1px solid #555; border-radius: 20px; background: #495057;">
+                <img src="/<%= userAvatar || 'public/default-avatar.png' %>" 
+                     alt="Avatar" 
+                     style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #eee;">
+                <span><%= sessionUser %></span>
+            </a>
+
+            <form action="/auth/logout" method="POST" style="margin: 0;">
+                <button type="submit" style="background: transparent; border: 1px solid #ff4d4d; color: #ff4d4d; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Вийти</button>
+            </form>
+        <% } else { %>
+            <a href="/auth/login" style="color: white;">Увійти</a>
+        <% } %>
+    </div>
+</header>
 <form action="/notes" method="POST">
     <input type="text" name="title" placeholder="Заголовок" required><br><br>
     

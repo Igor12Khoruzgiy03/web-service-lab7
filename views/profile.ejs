@@ -1,0 +1,43 @@
+<header style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: #343a40; color: white; margin-bottom: 20px;">
+    <div style="font-size: 1.5em; font-weight: bold;">
+        <a href="/notes" style="color: white; text-decoration: none;">MyNotes 📝</a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <% if (locals.sessionUser) { %>
+            <a href="/profile" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: white; padding: 5px 10px; border: 1px solid #555; border-radius: 20px; background: #495057;">
+                <img src="/<%= userAvatar || 'public/default-avatar.png' %>" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;">
+                <span><%= sessionUser %></span>
+            </a>
+            <form action="/auth/logout" method="POST" style="margin: 0;">
+                <button type="submit" style="background: transparent; border: 1px solid #ff4d4d; color: #ff4d4d; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Вийти</button>
+            </form>
+        <% } %>
+    </div>
+</header>
+
+<div style="padding: 20px;">
+    <h1>Мій профіль</h1>
+    <% if (typeof error !== 'undefined' && error) { %> <p style="color: red;"><%= error %></p> <% } %>
+
+    <div style="display: flex; gap: 20px; align-items: center;">
+        <img src="/<%= user.avatar || 'public/default-avatar.png' %>" width="150" height="150" style="border-radius: 50%; object-fit: cover; border: 2px solid #ccc;">
+        <div>
+            <p><strong>Ім'я:</strong> <%= user.username %></p>
+            <p><strong>Email:</strong> <%= user.email %></p>
+        </div>
+    </div>
+
+    <hr>
+    <h3>Змінити аватар</h3>
+    <form action="/profile/avatar" method="POST" enctype="multipart/form-data">
+        <input type="file" name="avatar" accept="image/*" required>
+        <button type="submit">Завантажити</button>
+    </form>
+
+    <form action="/profile/avatar/delete" method="POST" style="margin-top: 10px;">
+        <button type="submit" style="color: red;">Видалити аватар</button>
+    </form>
+
+    <br>
+    <a href="/notes">⬅ До нотаток</a>
+</div>

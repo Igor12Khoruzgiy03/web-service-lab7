@@ -1,29 +1,42 @@
-<h1>Аналітика твоїх нотаток</h1>
-<a href="/notes">⬅ Назад до списку</a>
-<hr>
+<header style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: #343a40; color: white; margin-bottom: 20px;">
+    <div style="font-size: 1.5em; font-weight: bold;">
+        <a href="/notes" style="color: white; text-decoration: none;">MyNotes 📝</a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <% if (locals.sessionUser) { %>
+            <a href="/profile" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: white; padding: 5px 10px; border: 1px solid #555; border-radius: 20px; background: #495057;">
+                <img src="/<%= userAvatar || 'public/default-avatar.png' %>" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;">
+                <span><%= sessionUser %></span>
+            </a>
+        <% } %>
+    </div>
+</header>
 
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-    <div style="border: 1px solid #ccc; padding: 15px;">
-        <h3>Загальні цифри</h3>
-        <p>Усього нотаток: <strong><%= stats.total_notes %></strong></p>
-        <p>За тиждень: <strong><%= stats.last_7d %></strong></p>
-        <p>Без тегів: <strong><%= stats.untagged_count %></strong></p>
-        <p>Сер. довжина тексту: <strong><%= stats.avg_length %> симв.</strong></p>
+<div style="padding: 20px;">
+    <h1>Аналітика твоїх нотаток</h1>
+    <a href="/notes">⬅ Назад до списку</a>
+    <hr>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div style="border: 1px solid #ccc; padding: 15px;">
+            <h3>Загальні цифри</h3>
+            <p>Усього нотаток: <strong><%= stats.total_notes %></strong></p>
+            <p>За тиждень: <strong><%= stats.last_7d %></strong></p>
+            <p>Без тегів: <strong><%= stats.untagged_count %></strong></p>
+            <p>Сер. довжина тексту: <strong><%= stats.avg_length %> симв.</strong></p>
+        </div>
+
+        <div style="border: 1px solid #ccc; padding: 15px;">
+            <h3>Топ-5 тегів</h3>
+            <ul>
+                <% topTags.forEach(tag => { %>
+                    <li><a href="/notes?tag=<%= tag.name %>"><%= tag.name %></a> (<%= tag.count %>)</li>
+                <% }) %>
+            </ul>
+        </div>
     </div>
 
-    <div style="border: 1px solid #ccc; padding: 15px;">
-        <h3>Топ-5 тегів</h3>
-        <ul>
-            <% topTags.forEach(tag => { %>
-                <li>
-                    <a href="/notes?tag=<%= tag.name %>"><%= tag.name %></a> 
-                    (<%= tag.count %>)
-                </li>
-            <% }) %>
-        </ul>
+    <div style="margin-top: 20px; padding: 10px; background: #eef;">
+        <strong>Найдовший заголовок:</strong> <%= stats.longest_title %>
     </div>
-</div>
-
-<div style="margin-top: 20px; padding: 10px; background: #eef;">
-    <strong>Найдовший заголовок:</strong> <%= stats.longest_title %>
 </div>

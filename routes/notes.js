@@ -71,7 +71,7 @@ router.get('/', requireAuth, async (req, res) => {
     }
 });
 
-// --- КРОК 3: СТАТИСТИКА
+// КРОК 3: СТАТИСТИКА
 router.get('/stats', requireAuth, async (req, res) => {
     try {
         const uId = req.session.userId;
@@ -111,7 +111,7 @@ router.get('/stats', requireAuth, async (req, res) => {
     }
 });
 
-// 2. Форма створення
+// Форма створення
 router.get('/new', requireAuth, (req, res) => {
     res.render('notes/new'); 
 });
@@ -128,6 +128,55 @@ router.get('/export/csv', requireAuth, async (req, res) => {
         res.send('\ufeff' + csv); 
     } catch (err) {
         res.status(500).send("Помилка при експорті");
+    }
+});
+// Імпорт нотаток
+const { importUpload } = require('../middleware/upload');
+
+router.get('/import', requireAuth, (req, res) => res.render('notes/import', { result: null }));
+
+router.post('/import', requireAuth, importUpload.single('importFile'), async (req, res) => {
+    if (!req.file) return res.send("Файл не обрано");
+
+    let items = [];
+    const content = req.file.buffer.toString();
+
+    // Парсинг
+    if (req.file.mimetype === 'application/json' || req.file.originalname.endsWith('.json')) {
+        items = JSON.parse(content);
+    } else {
+        // Простий парсинг CSV
+        const lines = content.split('\n').slice(1); // пропускаємо заголовок
+        items = lines.map(line => {
+            const [title, body, tags] = line.split(',').map(s => s?.replace(/"/g, '').trim());
+            return { title, body, tags: tags ? tags.split(';') : [] };
+        });
+    }
+
+    let success = 0;
+    let skipped = 0;
+    const client = await pool.connect();
+
+    try {
+        await client.query('BEGIN');
+        for (let item of items.slice(0, 200)) {
+            if (!item.title) { skipped++; continue; }
+
+            const noteRes = await client.query(
+                'INSERT INTO notes (user_id, title, content) VALUES ($1, $2, $3) RETURNING id',
+                [req.session.userId, item.title, item.body || '']
+            );
+            
+            // Тут можна додати логіку збереження тегів (як у 5 лабі)
+            success++;
+        }
+        await client.query('COMMIT');
+        res.render('notes/import', { result: { success, skipped } });
+    } catch (e) {
+        await client.query('ROLLBACK');
+        res.status(500).send("Помилка імпорту");
+    } finally {
+        client.release();
     }
 });
 

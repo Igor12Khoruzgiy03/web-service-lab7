@@ -23,13 +23,29 @@ app.use(session({
     cookie: { maxAge: 7 * 24 * 60 * 60 * 1000 }
 }));
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
     res.locals.sessionUser = req.session.username || null;
+    
+    // Якщо юзер залогінений, дістаємо його аватар
+    if (req.session.userId) {
+        try {
+            const result = await pool.query('SELECT avatar FROM users WHERE id = $1', [req.session.userId]);
+            res.locals.userAvatar = result.rows[0]?.avatar || null;
+        } catch (err) {
+            console.error("Помилка отримання аватара для шапки:", err);
+            res.locals.userAvatar = null;
+        }
+    } else {
+        res.locals.userAvatar = null;
+    }
     next();
 });
 
 app.use('/auth', authRouter);
 app.use('/notes', notesRouter); 
+
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/profile', require('./routes/profile'));
 
 app.get('/', requireAuth, (req, res) => {
     res.send(`<h1>Вітаємо, ${res.locals.sessionUser}!</h1><form action="/auth/logout" method="POST"><button type="submit">Вийти</button></form><br><a href="/notes">Перейти до нотаток</a>`);
