@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db'); 
-const { requireAuth } = require('../auth'); 
+const { requireAuth } = require('./auth'); 
 const { Parser } = require('json2csv'); 
 
 // 1. СПИСОК НОТАТОК 

@@ -2,11 +2,11 @@ const express = require('express');
 const session = require('express-session');
 const pgSession = require('connect-pg-simple')(session);
 const pool = require('./db');
-const { authRouter, requireAuth } = require('./auth');
+const { authRouter, requireAuth } = require('./routes/auth');
 const notesRouter = require('./routes/notes');
 const path = require('path');
 const ejs = require('ejs');
-
+const helmet = require('helmet');
 const app = express();
 
 app.engine('ejs', ejs.__express);
@@ -40,6 +40,15 @@ app.use(async (req, res, next) => {
     }
     next();
 });
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            styleSrc: ["'self'", "'unsafe-inline'"],
+            imgSrc: ["'self'", "data:", "blob:", "/uploads/"], // дозволяємо аватари
+        },
+    },
+}));
 
 app.use('/auth', authRouter);
 app.use('/notes', notesRouter); 

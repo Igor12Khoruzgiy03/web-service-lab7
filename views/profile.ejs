@@ -26,6 +26,39 @@
             <p><strong>Email:</strong> <%= user.email %></p>
         </div>
     </div>
+<% if (typeof query !== 'undefined' && query.success) { %>
+    <p style="color: green; border: 1px solid green; padding: 10px;"><%= query.success %></p>
+<% } %>
+
+<hr>
+
+<h3>Особисті дані</h3>
+<form action="/profile/info" method="POST">
+    <input type="text" name="username" value="<%= user.username %>" required>
+    <input type="email" name="email" value="<%= user.email %>" required>
+    <button type="submit">Оновити інфо</button>
+</form>
+
+<hr>
+
+<h3>Безпека</h3>
+<form action="/profile/password" method="POST">
+    <input type="password" name="currentPassword" placeholder="Поточний пароль" required><br>
+    <input type="password" name="newPassword" placeholder="Новий пароль (мін. 8 симв.)" required><br>
+    <input type="password" name="confirmPassword" placeholder="Підтвердіть новий пароль" required><br>
+    <button type="submit">Змінити пароль</button>
+</form>
+
+<hr>
+
+<details style="border: 1px solid red; padding: 10px; border-radius: 5px;">
+    <summary style="color: red; cursor: pointer; font-weight: bold;">⚠️ Видалити акаунт</summary>
+    <p>Ця дія незворотна! Усі ваші нотатки та теги будуть видалені.</p>
+    <form action="/profile/delete" method="POST">
+        <input type="password" name="password" placeholder="Введіть пароль для підтвердження" required>
+        <button type="submit" style="background: red; color: white; border: none; padding: 10px; cursor: pointer;">Видалити акаунт назавжди</button>
+    </form>
+</details>
 
     <hr>
     <h3>Змінити аватар</h3>

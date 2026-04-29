@@ -1,15 +1,88 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
-const { requireAuth } = require('../auth');
+const { requireAuth } = require('./auth');
 const { avatarUpload } = require('../middleware/upload');
-const fs = require('fs/promises');
 const path = require('path');
+const bcrypt = require('bcryptjs'); 
+
+const fs = require('fs/promises');
 
 // Сторінка профілю
 router.get('/', requireAuth, async (req, res) => {
     const result = await pool.query('SELECT username, email, avatar FROM users WHERE id = $1', [req.session.userId]);
     res.render('profile', { user: result.rows[0], error: req.query.error });
+});
+// 1. Зміна імені та Email
+router.post('/info', requireAuth, async (req, res) => {
+    const { username, email } = req.body;
+    const userId = req.session.userId;
+
+    try {
+        // Перевірка на унікальність серед ІНШИХ користувачів
+        const conflict = await pool.query(
+            'SELECT id FROM users WHERE (username = $1 OR email = $2) AND id != $3',
+            [username, email, userId]
+        );
+
+        if (conflict.rows.length > 0) {
+            return res.render('profile', { user: req.body, error: 'Це ім’я або email вже зайняті' });
+        }
+
+        await pool.query('UPDATE users SET username = $1, email = $2 WHERE id = $3', [username, email, userId]);
+        req.session.username = username; // оновлюємо сесію
+        res.redirect('/profile?success=Дані оновлено');
+    } catch (err) {
+        res.render('profile', { user: req.body, error: 'Помилка оновлення' });
+    }
+});
+
+// 2. Зміна пароля
+router.post('/password', requireAuth, async (req, res) => {
+    const { currentPassword, newPassword, confirmPassword } = req.body;
+    const userId = req.session.userId;
+
+    try {
+        if (newPassword !== confirmPassword) throw new Error("Паролі не збігаються");
+        if (newPassword.length < 8) throw new Error("Новий пароль має бути від 8 символів");
+
+        const userRes = await pool.query('SELECT password FROM users WHERE id = $1', [userId]);
+        const match = await bcrypt.compare(currentPassword, userRes.rows[0].password);
+        
+        if (!match) throw new Error("Поточний пароль невірний");
+
+        const newHash = await bcrypt.hash(newPassword, 12);
+        await pool.query('UPDATE users SET password = $1 WHERE id = $2', [newHash, userId]);
+
+        res.redirect('/profile?success=Пароль змінено');
+    } catch (err) {
+        const result = await pool.query('SELECT username, email, avatar FROM users WHERE id = $1', [userId]);
+        res.render('profile', { user: result.rows[0], error: err.message });
+    }
+});
+
+// 3. Видалення акаунту
+router.post('/delete', requireAuth, async (req, res) => {
+    const { password } = req.body;
+    const userId = req.session.userId;
+
+    try {
+        const userRes = await pool.query('SELECT password, avatar FROM users WHERE id = $1', [userId]);
+        const match = await bcrypt.compare(password, userRes.rows[0].password);
+
+        if (!match) throw new Error("Невірний пароль для видалення");
+
+        // Видаляємо аватар
+        if (userRes.rows[0].avatar) {
+            try { await fs.unlink(path.join(__dirname, '..', userRes.rows[0].avatar)); } catch (e) {}
+        }
+
+        await pool.query('DELETE FROM users WHERE id = $1', [userId]);
+        req.session.destroy(() => res.redirect('/auth/login'));
+    } catch (err) {
+        const result = await pool.query('SELECT username, email, avatar FROM users WHERE id = $1', [userId]);
+        res.render('profile', { user: result.rows[0], error: err.message });
+    }
 });
 
 // Завантаження аватара
